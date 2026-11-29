@@ -2,24 +2,24 @@
 testcase klab.staging.vxii.testsuite
     "Exercises the self-contained observations in the klab.staging.vxii project"
     version 1.0
-    using 
+    using
         core.console as console,
         core.context as context,
-		core.inspector as inspector
-    
+        core.inspector as inspector
+
 action init:
-	def ruaha {
+    def ruaha {
         namespace: "test.tanzania"
-		name: "ruaha" 
-	    semantics: {{ earth:Terrestrial earth:Region }}
-	    space: {
-		    shape: "EPSG:4326 POLYGON((33.796 -7.086, 35.946 -7.086, 35.946 -9.41, 33.796 -9.41, 33.796 -7.086))"
-		    grid: 1.km
-	    }
-	    time: {
-		    year: 2014
-		    step: 1.day
-	    }
+        name: "ruaha"
+        semantics: {{ earth:Terrestrial earth:Region }}
+        space: {
+            shape: "EPSG:4326 POLYGON((33.796 -7.086, 35.946 -7.086, 35.946 -9.41, 33.796 -9.41, 33.796 -7.086))"
+            grid: 1.km
+        }
+        time: {
+            year: 2014
+            step: 1.day
+        }
     }
 
     def observer_definition {
@@ -51,47 +51,58 @@ action init:
         }
     }
 
-@test(name="Substantial identity preservation", 
-	description="Check that substantial identity is preserved upon resubmission and redefinitions are disallowed")
-action check_substantial_identity:
-    ctx <- context.new 
-    mainobs <- ctx.submit(ruaha !observer)
-	assert [mainobs != null]
-		:success "The main observation was created correctly"
-		:fail "The main observation was not created"
-	mid <- mainobs.id
-	resubmitted <- ctx.submit(ruaha !observer)
-	assert [resubmitted != null]
-		:success "The second submission of the same definition returned an observation"
-		:fail "The second submission of the same definition failed"
-	rid <- resubmitted.id
-	assert [mid == rid]
-		:fail "A resubmitted substantial observation was re-created instead of returned"
-		:success "The resubmitted observation URN is correctly used to key existing observations"
+    def event_region {
+        namespace: "staging.vxii.test.events.random_lifecycle"
+        name: "Storm lifecycle test region"
+        semantics: {{ earth:Terrestrial earth:Region }}
+        space: {
+            shape: "EPSG:4326 POLYGON((33.8 -9.4, 33.9 -9.4, 33.9 -9.3, 33.8 -9.3, 33.8 -9.4))"
+            grid: 1.km
+        }
+        time: {year: 2014, step: 1.month}
+    }
 
-@test(name="Direct quality observation", 
-	description="Test successive submission of a raw subject and a quality in its context")
+@test(name="Substantial identity preservation",
+    description="Check that substantial identity is preserved upon resubmission and redefinitions are disallowed")
+action check_substantial_identity:
+    ctx <- context.new
+    mainobs <- ctx.submit(ruaha !observer)
+    assert [mainobs != null]
+    :success "The main observation was created correctly"
+    :fail "The main observation was not created"
+    mid <- mainobs.id
+    resubmitted <- ctx.submit(ruaha !observer)
+    assert [resubmitted != null]
+    :success "The second submission of the same definition returned an observation"
+    :fail "The second submission of the same definition failed"
+    rid <- resubmitted.id
+    assert [mid == rid]
+    :fail "A resubmitted substantial observation was re-created instead of returned"
+    :success "The resubmitted observation URN is correctly used to key existing observations"
+
+@test(name="Direct quality observation",
+    description="Test successive submission of a raw subject and a quality in its context")
 action resolve_quality:
 
-    ctx <- context.new 
+    ctx <- context.new
     mainobs <- ctx.submit(ruaha !observer)
-	elevation <- 
-		ctx.submit({{geography:Elevation in m}} 
-            :within mainobs 
+    elevation <-
+        ctx.submit({{geography:Elevation in m}}
+            :within mainobs
             :namespace "staging.vxii.basic"
             :project "klab.staging.vxii")
-	assert 
-		inspector.viable(elevation !nodata) 
-			:success "Generated elevation data are complete and correct"
-			:fail    "No-data values appear in the observation, indicating resolution or computation problems"
+    assert
+        inspector.viable(elevation !nodata)
+    :success "Generated elevation data are complete and correct"
+    :fail    "No-data values appear in the observation, indicating resolution or computation problems"
 
-@test(name="Implicit quality resolution", 
-	description="Test raw subject submission in a namespace that explains by observing two additional qualities")
+@test(name="Implicit quality resolution",
+    description="Test raw subject submission in a namespace that explains by observing two additional qualities")
 action ns_resolution:
 
     ctx <- context.new
     mainobs <- ctx.submit(ruaha !observer
-		:namespace "staging.vxii.basic"
+        :namespace "staging.vxii.basic"
         :project "klab.staging.vxii")
 
     assert inspector.viable(mainobs)
@@ -128,8 +139,8 @@ action storage_views:
     console.println(inspector.celltext(ctx, elevation, "D2_YX", 0))
     assert inspector.unitcheck(ctx, elevation, "mm", 1000, 0)
 
-// Canonical temporal fixture: keep staging.vxii.test.process.basic unchanged.
-// Terrain is random; assertions compare each cell with its own initial value.
+    // Canonical temporal fixture: keep staging.vxii.test.process.basic unchanged.
+    // Terrain is random; assertions compare each cell with its own initial value.
 @test(name="Monthly process simulation", description="Canonical Erosion schedule, temporal values and observer provenance")
 action monthly_process:
     ctx <- context.new
@@ -204,8 +215,8 @@ action classify_concrete_self:
     assert [classification_commit > 0]
     assert inspector.classificationcheckfor(classification, before, {{earth:Terrestrial}}, {{earth:PhysicalEnvironment}})
 
-// Each request has concrete predicates, with no model for the full qualified observable.
-// Expected member IDs are derived from the committed native cohort's actual classifications.
+    // Each request has concrete predicates, with no model for the full qualified observable.
+    // Expected member IDs are derived from the committed native cohort's actual classifications.
 @test(name="Concrete realm selection and satisfied reuse")
 action select_realm:
     ctx <- context.new
@@ -587,8 +598,8 @@ action select_native_operation_rollback:
     assert inspector.selectionreplay(selection, retried)
     assert inspector.clearfixtures(ctx)
 
-// Explicit observers are concrete Agents. Their normal submission/resolution creates identity;
-// this case does not require an INSTANTIATION activity or computational initialization.
+    // Explicit observers are concrete Agents. Their normal submission/resolution creates identity;
+    // this case does not require an INSTANTIATION activity or computational initialization.
 @test(name="Observer instantiation and resolution", description="Create and reuse a concrete Agent, then verify actual observer selection and provenance")
 action observer_instantiation:
     ctx <- context.new
@@ -601,3 +612,18 @@ action observer_instantiation:
     assert inspector.viable(reused)
     assert [observer.id == reused.id]
     assert inspector.observercheck(ctx, region, reused)
+
+
+@test(name="A random storm outlives its generating month and executes both boundaries")
+action outliving_event:
+    ctx <- context.new
+    fixture_ready <- inspector.fixtures(ctx)
+    assert [fixture_ready]
+    region <- ctx.submit(event_region !observer !consequences)
+    assert inspector.viable(region)
+    support <- region.geometry
+    storms <- ctx.submit({{each earth:Storm}}, support !observer !consequences :within region
+        :namespace "staging.vxii.test.events.random_lifecycle" :project "klab.staging.vxii")
+    assert inspector.present(storms)
+    simulation <- ctx.focus(:within region)
+    assert inspector.eventboundarycheck(simulation, storms)
