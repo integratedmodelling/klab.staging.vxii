@@ -1,3 +1,25 @@
-namespace staging.vxii.test.events.basic
-   version 1.0;
+private namespace staging.vxii.test.events.basic
+    version 1.0;
 
+
+define observation testregion as {
+    semantics: earth:Terrestrial earth:Region
+    space: {
+        shape: "EPSG:4326 POLYGON((33.796 -7.086, 35.946 -7.086, 35.946 -9.41, 33.796 -9.41, 33.796 -7.086))"
+        grid: 1.km
+    }
+    time: {
+        year: 2012
+        step: 1.day
+    }
+};
+
+model earth:Terrestrial earth:Region
+    observing each earth:Storm;
+
+@time(step=1.month)
+model each earth:Storm
+    using klab.generators.random.events(vertices = 5, seed = 42);
+
+model earth:Storm
+    using klab.tests.fixtures.eventboundary();
