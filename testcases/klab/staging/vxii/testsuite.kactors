@@ -614,8 +614,19 @@ action observer_instantiation:
     assert inspector.observercheck(ctx, region, reused)
 
 
-@test(name="A random storm outlives its generating month and executes both boundaries")
+@test(name="A generator-only storm cohort commits without individual models")
 action outliving_event:
+    ctx <- context.new
+    region <- ctx.submit(event_region !observer !consequences)
+    assert inspector.viable(region)
+    support <- region.geometry
+    storms <- ctx.submit({{each earth:Storm}}, support !observer !consequences :within region
+        :namespace "staging.vxii.test.events.random_unmodeled_lifecycle" :project "klab.staging.vxii")
+    assert inspector.viable(storms)
+    assert [storms.childrenCount == 12]
+
+@test(name="A modeled storm outlives its generating month and executes both boundaries")
+action outliving_event_with_model:
     ctx <- context.new
     fixture_ready <- inspector.fixtures(ctx)
     assert [fixture_ready]

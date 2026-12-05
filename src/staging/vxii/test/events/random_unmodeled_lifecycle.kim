@@ -1,0 +1,5 @@
+private namespace staging.vxii.test.events.random_unmodeled_lifecycle version 1.0;
+
+@time(step=1.month)
+model each earth:Storm
+    using klab.generators.random.events(vertices = 5, seed = 42);
