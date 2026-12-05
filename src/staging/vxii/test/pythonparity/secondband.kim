@@ -1,0 +1,3 @@
+private namespace staging.vxii.test.pythonparity.secondband;
+
+private model resources.ferdinando.villa:staging:pythonparity:controlband1 as geography:Elevation in m;
