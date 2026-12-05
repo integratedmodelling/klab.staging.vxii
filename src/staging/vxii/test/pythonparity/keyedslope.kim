@@ -2,11 +2,6 @@ private namespace staging.vxii.test.pythonparity.keyedslope;
 
 private model resources.ferdinando.villa:staging:pythonparity:slopeclasses as geography:Slope in degree_angle;
 
-private model type of imod:Level
+private model type of agency:Appropriateness of earth:Terrestrial earth:Region
     observing geography:Slope in degree_angle named slope
-    lookup (slope, ?) into
-    ===
-        0 | imod:Minimal,
-        5 | imod:Moderate,
-        25 | imod:Maximal
-    ===;
+    set to [slope == 0 ? agency:Appropriate : slope == 5 || slope == 25 ? agency:Inappropriate : null];
