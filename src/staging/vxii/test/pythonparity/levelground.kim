@@ -1,0 +1,11 @@
+private namespace staging.vxii.test.pythonparity.levelground;
+
+private model resources.ferdinando.villa:staging:pythonparity:levelground as geography:Slope in degree_angle;
+
+private model type of agency:Appropriateness of earth:Terrestrial earth:Region
+    observing geography:Slope in degree_angle named slope
+    lookup (slope, ?) into
+    ===
+        0 | agency:Appropriate,
+        25 | agency:Inappropriate
+    ===;
