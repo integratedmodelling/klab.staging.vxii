@@ -1,0 +1,3 @@
+private namespace staging.vxii.test.pythonparity.datedelevation;
+
+private model resources.ferdinando.villa:staging:pythonparity:datedelevation as geography:Elevation in m;
