@@ -1,0 +1,3 @@
+private namespace staging.vxii.test.pythonparity.slopeclasses;
+
+private model resources.ferdinando.villa:staging:pythonparity:slopeclasses as geography:Slope in degree_angle;
